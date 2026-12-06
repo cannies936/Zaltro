@@ -17,7 +17,7 @@ class VerifyCog(commands.Cog):
     async def verify(self, interaction: discord.Interaction, type: Literal["通常", "計算", "画像"], role: discord.Role):
         result_embed = discord.Embed(title="✅", description="パネルが送信されました")
         embed = discord.Embed(title="Zaltro認証パネル", description=f"このサーバーのアクセスはZaltroによって制限されています。\n**認証**というボタンを押して認証してください", color=0x2AC11C)
-        conn = libsql.connect(database=os.getenv("DATABASE_URL"), auth_token=os.getenv("DATABASE_URL"))
+        conn = libsql.connect(database=os.getenv("DATABASE_URL"), auth_token=os.getenv("TURSO_AUTH_TOKEN"))
         conn.execute("""CREATE TABLE IF NOT EXISTS verify_panels(message_id TEXT PRIMARY KEY, role_id TEXT NOT NULL)""")
         if type == "通常":
             view = nomal.NomalView(role)
