@@ -11,13 +11,25 @@ def code_generate():
     chars = string.ascii_letters + string.digits
     return "".join(random.choice(chars) for _ in range(7))
 
+@commands.Cog.listener()
+async def on_interaction(self, interaction: discord.Interaction):
+    conn = libsql.connect(database=os.getenv("DATABASE_URL"), auth_token=os.getenv("TURSO_AUTH_TOKEN"))
+    if interaction.type != discord.InteractionType.component:
+        return
+    else:
+        if interaction.data.get("custom_id") != "image":
+            return
+        else:
+            result = conn.execute("SELECT role_id FROM verify_panels WHERE message_id = ?",(interaction.message.id))
+            row = result.fectchone()
+            role = interaction.guild.get_role(int(row[0]))
+
 class ImageView(discord.ui.View):
-    def __init__(self, role: discord.Role):
-        self.role = role
+    def __init__(self):
         super().__init__(timeout=None)
     @discord.ui.button(label="認証する", style=discord.ButtonStyle.green, custom_id="image")
     async def image(self, interaction: discord.Interaction, button: discord.ui.Button):
-        if self.role in interaction.user.roles:
+        if role in interaction.user.roles:
                 embed = discord.Embed(title="❌認証に失敗しました", description="既に認証済みです", color=discord.Color.red())
                 await interaction.response.send_message(embed=embed, ephemeral=True)
         captcha_source = [code_generate() for _ in range(5)]
@@ -31,11 +43,11 @@ class ImageView(discord.ui.View):
             await select_interaction.response.defer()
             choice = select_menu.values[0]
             try:
-                if self.role in select_interaction.user.roles:
+                if role in select_interaction.user.roles:
                     embed = discord.Embed(title="❌エラー", description="認証に失敗しました: 既に認証済みです", color=discord.Color.red())
                     await select_interaction.followup.send(embed=embed, ephemeral=True) 
                 elif choice == captcha_code:
-                    await select_interaction.user.add_roles(self.role, reason="Zaltro画像認証")
+                    await select_interaction.user.add_roles(role, reason="Zaltro画像認証")
                     embed = discord.Embed(title="", description="✅認証しました", color=discord.Color.green())
                     await select_interaction.followup.send(embed=embed, ephemeral=True)
                 elif choice != captcha_code:
