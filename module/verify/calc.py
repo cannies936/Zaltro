@@ -31,6 +31,9 @@ class CalcView(discord.ui.View):
         super().__init__(timeout=None)  # タイムアウト時間（秒）
     @discord.ui.button(label="認証する", style=discord.ButtonStyle.green, custom_id="calc")
     async def calc(self, interaction: discord.Interaction, button: discord.ui.Button):
+       if self.role in interaction.user.roles:
+                embed = discord.Embed(title="❌認証に失敗しました", description="既に認証済みです", color=discord.Color.red())
+                await interaction.response.send_message(embed=embed, ephemeral=True)
        calc_prefix = random.randint(1, 3)
        if calc_prefix == 1:
           num1 = random.randint(0, 20)
