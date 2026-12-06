@@ -31,8 +31,9 @@ class VerifyCog(commands.Cog):
             view = image.ImageView(role)
             await interaction.response.send_message(embed=result_embed, ephemeral=True)
             message = await interaction.channel.send(embed=embed, view=view)
-        conn.excute("""INSERT INTO verify_panels(message_id, role_id) VALUES(?, ?)""", (message.id, role.id))
+        conn.execute("""INSERT INTO verify_panels(message_id, role_id) VALUES(?, ?)""", (message.id, role.id))
         conn.commit()
+        conn.close()
     @verify.error
     async def verify_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
         if isinstance(error, app_commands.MissingPermissions):
