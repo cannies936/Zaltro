@@ -17,6 +17,9 @@ class ImageView(discord.ui.View):
         super().__init__(timeout=None)
     @discord.ui.button(label="認証する", style=discord.ButtonStyle.green, custom_id="image")
     async def image(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.role in interaction.user.roles:
+                embed = discord.Embed(title="❌認証に失敗しました", description="既に認証済みです", color=discord.Color.red())
+                await interaction.response.send_message(embed=embed, ephemeral=True)
         captcha_source = [code_generate() for _ in range(5)]
         captcha_code = random.choice(captcha_source)
         random.shuffle(captcha_source)
@@ -32,10 +35,13 @@ class ImageView(discord.ui.View):
                     if self.role in select_interaction.user.roles:
                         embed = discord.Embed(title="❌エラー", description="認証に失敗しました: 既に認証済みです", color=discord.Color.red())
                         await select_interaction.followup.send(embed=embed, ephemeral=True) 
-                    else:
+                    elif choice == captcha_code:
                         await select_interaction.user.add_roles(self.role, reason="Zaltro画像認証")
                         embed = discord.Embed(title="", description="✅認証しました", color=discord.Color.green())
                         await select_interaction.followup.send(embed=embed, ephemeral=True)
+                    elif choice != captcha_code:
+                        embed = discord.Embed(title="❌エラー", description="認証に失敗しました: 答えが違います", color=discord.Color.red())
+                        await select_interaction.followup.send(embed=embed, ephemeral=True) 
                 except discord.Forbidden:
                     embed = discord.Embed(title="❌エラー", description="認証に失敗しました: BOTに適切な権限がないかロールがBOTよりも上にあります", color=discord.Color.red())
                     await select_interaction.followup.send(embed=embed, ephemeral=True)
