@@ -1,6 +1,8 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
+import libsql
+import json
 import asyncio
 
 honeypot_list = []
@@ -11,6 +13,8 @@ class HoneypotGroup(app_commands.Group, name="honeypot"):
     @app_commands.checks.has_permissions(ban_members=True)
     @app_commands.checks.bot_has_permissions(ban_members=True)
     async def add(self, interaction: discord.Interaction, channel: discord.TextChannel):
+        conn = libsql.connect(database=os.getenv("DATABASE_URL"), auth_token=os.getenv("DATABASE_URL"))
+        conn.execute("""CREATE TABLE IF NOT EXISTS honeypots(channel_id TEXT NOT NULL)""")
         if not channel.id in honeypot_list:
             honeypot_list.append(channel.id)
             embed = discord.Embed(title="ハニーポッドチャンネルに指定しました", description=f"<#{channel.id}>にメッセージを送ったユーザーは自動的にバンされます", color=0x2AC11C)
@@ -39,6 +43,8 @@ class HoneypotGroup(app_commands.Group, name="honeypot"):
     async def remove(self, interaction: discord.Interaction, channel: discord.TextChannel):
         if channel.id in honeypot_list: 
             honeypot_list.remove(channel.id)
+            conn.excute("""UPDATE honeypots SET channel_id = ? WHERE id = 1""", (json.dumps(honeypot_list)))
+            conn.commit()
             embed = discord.Embed(title="ハニーポッドチャンネルを削除しました", description=f"<#{channel.id}>にメッセージを送ったユーザーは自動的にバンされることはありません", color=0x2AC11C)
             await interaction.response.send_message(embed=embed)
         else:
@@ -89,6 +95,12 @@ class HoneypotCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.group = HoneypotGroup()
+    @commands.Cog.listener()
+    async def on_connect(self):
+        conn.excute("""INSERT INTO honeypots(channel_id) VALUES(?)""", (json.dumps(honeypot_list)))
+        conn.commit()
+        honeypot_list = conn.execute("SELECT channel_id FROM honeypots WHERE id = 1")
+        honeypot_list = json.loads(honeypot_list.fetchone()[0])
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         if message.channel.id in honeypot_list:
