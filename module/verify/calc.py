@@ -3,9 +3,9 @@ import random
 
 class CalcModal(discord.ui.Modal):
    def __init__(self, num1: int, num2: int, answer: int, role: discord.Role,  question_calc: str):
+       super().__init__(title="以下の指示にしたがってください")
        self.answer = answer
        self.role = role
-       super().__init__(title="以下の指示にしたがってください")
        self.question = discord.ui.TextInput(label=f"{question_calc}の答えを入力してください", placeholder="例: 15", required=True, max_length=3)
        self.add_item(self.question)
   
