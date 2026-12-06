@@ -4,6 +4,7 @@ from captcha.image import ImageCaptcha
 import random
 import string
 import io
+import libsql
 
 captcha_image = ImageCaptcha(width=280, height=90)
 
