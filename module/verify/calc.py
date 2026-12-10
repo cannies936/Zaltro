@@ -1,20 +1,7 @@
 import discord
 import random
 import os
-import libsql
-
-@commands.Cog.listener()
-async def on_interaction(self, interaction: discord.Interaction):
-    conn = libsql.connect(database=os.getenv("DATABASE_URL"), auth_token=os.getenv("TURSO_AUTH_TOKEN"))
-    if interaction.type != discord.InteractionType.component:
-        return
-    else:
-        if interaction.data.get("custom_id") != "nomal":
-            return
-        else:
-            result = conn.execute("SELECT role_id FROM verify_panels WHERE message_id = ?",(interaction.message.id))
-            row = result.fectchone()
-            role = interaction.guild.get_role(int(row[0]))
+from module.verify import database
 
 class CalcModal(discord.ui.Modal):
    def __init__(self, num1: int, num2: int, answer: int, question_calc: str):
