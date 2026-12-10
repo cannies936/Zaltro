@@ -4,26 +4,13 @@ from captcha.image import ImageCaptcha
 import random
 import string
 import io
-import libsql
+from module.verify import database
 
 captcha_image = ImageCaptcha(width=280, height=90)
 
 def code_generate():
     chars = string.ascii_letters + string.digits
     return "".join(random.choice(chars) for _ in range(7))
-
-@commands.Cog.listener()
-async def on_interaction(self, interaction: discord.Interaction):
-    conn = libsql.connect(database=os.getenv("DATABASE_URL"), auth_token=os.getenv("TURSO_AUTH_TOKEN"))
-    if interaction.type != discord.InteractionType.component:
-        return
-    else:
-        if interaction.data.get("custom_id") != "image":
-            return
-        else:
-            result = conn.execute("SELECT role_id FROM verify_panels WHERE message_id = ?",(interaction.message.id))
-            row = result.fectchone()
-            role = interaction.guild.get_role(int(row[0]))
 
 class ImageView(discord.ui.View):
     def __init__(self):
