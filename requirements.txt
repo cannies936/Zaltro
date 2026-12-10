@@ -1,3 +1,4 @@
+aiohttp
 captcha
 discord.py>=2.7.1
 libsql
