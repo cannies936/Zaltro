@@ -1,19 +1,6 @@
 import discord
 import asyncio
-import libsql
-
-@commands.Cog.listener()
-async def on_interaction(self, interaction: discord.Interaction):
-    conn = libsql.connect(database=os.getenv("DATABASE_URL"), auth_token=os.getenv("TURSO_AUTH_TOKEN"))
-    if interaction.type != discord.InteractionType.component:
-        return
-    else:
-        if interaction.data.get("custom_id") != "nomal":
-            return
-        else:
-            result = conn.execute("SELECT role_id FROM verify_panels WHERE message_id = ?",(interaction.message.id))
-            row = result.fectchone()
-            role = interaction.guild.get_role(int(row[0]))
+from module.verify import database
 
 class NomalView(discord.ui.View):
     def __init__(self):
