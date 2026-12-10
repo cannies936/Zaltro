@@ -2,10 +2,9 @@ import discord
 from discord.ext import commands
 import asyncio
 from discord import app_commands
-import libsql
 import os
 from typing import Literal
-from module.verify import nomal, calc, image
+from module.verify import nomal, calc, image, database
 
 class VerifyCog(commands.Cog):
     def __init__(self, bot):
@@ -17,8 +16,6 @@ class VerifyCog(commands.Cog):
     async def verify(self, interaction: discord.Interaction, type: Literal["通常", "計算", "画像"], role: discord.Role):
         result_embed = discord.Embed(title="✅", description="パネルが送信されました")
         embed = discord.Embed(title="Zaltro認証パネル", description=f"このサーバーのアクセスはZaltroによって制限されています。\n**認証**というボタンを押して認証してください", color=0x2AC11C)
-        conn = libsql.connect(database=os.getenv("DATABASE_URL"), auth_token=os.getenv("TURSO_AUTH_TOKEN"))
-        conn.execute("""CREATE TABLE IF NOT EXISTS verify_panels(message_id TEXT PRIMARY KEY, role_id TEXT NOT NULL)""")
         if type == "通常":
             view = nomal.NomalView(role)
             await interaction.response.send_message(embed=result_embed, ephemeral=True)
@@ -31,9 +28,6 @@ class VerifyCog(commands.Cog):
             view = image.ImageView(role)
             await interaction.response.send_message(embed=result_embed, ephemeral=True)
             message = await interaction.channel.send(embed=embed, view=view)
-        conn.execute("""INSERT INTO verify_panels(message_id, role_id) VALUES(?, ?)""", (message.id, role.id))
-        conn.commit()
-        conn.close()
     @verify.error
     async def verify_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
         if isinstance(error, app_commands.MissingPermissions):
