@@ -33,7 +33,7 @@ async def get_panel(message_id: int):
     async with db_lock:
         result = await asyncio.to_thread(conn.execute, """SELECT role_id FROM verify_panels WHERE message_id = ?""", (message_id,))
         row = await asyncio.to_thread(result.fetchone)
-        return row[0] if row else None
+        return int(row[0]) if row else None
 
 async def delete_panels(message_id: int):
     conn = await connect()
