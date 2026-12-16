@@ -4,7 +4,8 @@ import asyncio
 from discord import app_commands
 import os
 from typing import Literal
-from module.verify import nomal, calc, image, database
+from module.verify import nomal, calc, image
+from module.verify import database as db
 
 class VerifyCog(commands.Cog):
     def __init__(self, bot):
@@ -17,17 +18,20 @@ class VerifyCog(commands.Cog):
         result_embed = discord.Embed(title="✅", description="パネルが送信されました")
         embed = discord.Embed(title="Zaltro認証パネル", description=f"このサーバーのアクセスはZaltroによって制限されています。\n**認証**というボタンを押して認証してください", color=0x2AC11C)
         if type == "通常":
-            view = nomal.NomalView(role)
+            view = nomal.NomalView()
             await interaction.response.send_message(embed=result_embed, ephemeral=True)
             message = await interaction.channel.send(embed=embed, view=view)
+            await db.add_panel(message.id, role.id)
         elif type == "計算":
             view = calc.CalcView(role)
             await interaction.response.send_message(embed=result_embed, ephemeral=True)
             message = await interaction.channel.send(embed=embed, view=view)
+            await db.add_panel(message.id, role.id)
         elif type == "画像":
             view = image.ImageView(role)
             await interaction.response.send_message(embed=result_embed, ephemeral=True)
             message = await interaction.channel.send(embed=embed, view=view)
+            await db.add_panel(message.id, role.id)
     @verify.error
     async def verify_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
         if isinstance(error, app_commands.MissingPermissions):
