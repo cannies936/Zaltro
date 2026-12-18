@@ -23,12 +23,12 @@ class VerifyCog(commands.Cog):
             message = await interaction.channel.send(embed=embed, view=view)
             await db.add_panel(message.id, role.id)
         elif type == "計算":
-            view = calc.CalcView(role)
+            view = calc.CalcView()
             await interaction.response.send_message(embed=result_embed, ephemeral=True)
             message = await interaction.channel.send(embed=embed, view=view)
             await db.add_panel(message.id, role.id)
         elif type == "画像":
-            view = image.ImageView(role)
+            view = image.ImageView()
             await interaction.response.send_message(embed=result_embed, ephemeral=True)
             message = await interaction.channel.send(embed=embed, view=view)
             await db.add_panel(message.id, role.id)
