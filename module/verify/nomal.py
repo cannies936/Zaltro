@@ -1,6 +1,6 @@
 import discord
 import asyncio
-from module.verify import database
+from module import database as db
 
 class NomalView(discord.ui.View):
     def __init__(self):
