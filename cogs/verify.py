@@ -5,7 +5,7 @@ from discord import app_commands
 import os
 from typing import Literal
 from module.verify import nomal, calc, image
-from module.verify import database as db
+from module import database as db
 
 class VerifyCog(commands.Cog):
     def __init__(self, bot):
