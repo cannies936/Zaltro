@@ -1,7 +1,7 @@
 import discord
 import random
 import os
-from module.verify import database
+from module import database as db
 
 class CalcModal(discord.ui.Modal):
    def __init__(self, num1: int, num2: int, answer: int, question_calc: str):
