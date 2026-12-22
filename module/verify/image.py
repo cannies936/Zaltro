@@ -4,7 +4,7 @@ from captcha.image import ImageCaptcha
 import random
 import string
 import io
-from module.verify import database
+from module import database as db
 
 captcha_image = ImageCaptcha(width=280, height=90)
 
