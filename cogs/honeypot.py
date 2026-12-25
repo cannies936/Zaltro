@@ -1,7 +1,6 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
-from module.verify import database as db
 import asyncio
 
 honeypot_list = []
@@ -14,7 +13,6 @@ class HoneypotGroup(app_commands.Group, name="honeypot"):
     async def add(self, interaction: discord.Interaction, channel: discord.TextChannel):
         if not channel.id in honeypot_list:
             honeypot_list.append(channel.id)
-            await db.add_honeypots(channel.id)
             embed = discord.Embed(title="ハニーポッドチャンネルに指定しました", description=f"<#{channel.id}>にメッセージを送ったユーザーは自動的にバンされます", color=0x2AC11C)
             await interaction.response.send_message(embed=embed)
         else:
@@ -41,7 +39,6 @@ class HoneypotGroup(app_commands.Group, name="honeypot"):
     async def remove(self, interaction: discord.Interaction, channel: discord.TextChannel):
         if channel.id in honeypot_list: 
             honeypot_list.remove(channel.id)
-            await db.remove_honeypots(channel.id)
             embed = discord.Embed(title="ハニーポッドチャンネルを削除しました", description=f"<#{channel.id}>にメッセージを送ったユーザーは自動的にバンされることはありません", color=0x2AC11C)
             await interaction.response.send_message(embed=embed)
         else:
@@ -92,10 +89,6 @@ class HoneypotCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.group = HoneypotGroup()
-    @commands.Cog.listener()
-    async def on_connect(self):
-        list = await db.get_honeypots()
-        honeypots_list.append(list)
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         if message.channel.id in honeypot_list:
