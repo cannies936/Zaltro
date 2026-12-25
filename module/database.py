@@ -40,22 +40,3 @@ async def delete_panels(message_id: int):
     async with db_lock:
         await asyncio.to_thread(conn.execute, """DELETE FROM verify_panels WHERE message_id = ?""", (message_id,))
         await asyncio.to_thread(conn.commit)
-  
-async def add_honeypots(channel_id: int):
-    conn = await connect()
-    async with db_lock:
-        await asyncio.to_thread(conn.execute, """INSERT INTO honeypots(channel_id) VALUES(?)""", (channel_id,))
-        await asyncio.to_thread(conn.commit)
-    
-async def get_honeypots():
-    conn = await connect()
-    async with db_lock:
-        result = await asyncio.to_thread(conn.execute, """SELECT channel_id FROM honeypots""",)
-        rows = await asyncio.to_thread(result.fetchall)
-        return [int(row[0]) for row in rows]
-
-async def delete_honeypots(channel_id: int):
-    conn = await connect()
-    async with db_lock:
-        await asyncio.to_thread(conn.execute, """DELETE FROM honeypots WHERE channel_id = ?""", (str(channel_id),))
-        await asyncio.to_thread(conn.commit)
