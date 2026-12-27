@@ -8,7 +8,7 @@ db_lock = asyncio.Lock()
 async def connect():
     global conn
     async with db_lock:
-        if conn is not None:
+        if conn is None:
             conn = await asyncio.to_thread(libsql.connect, database=os.getenv("DATABASE_URL"), auth_token=os.getenv("TURSO_AUTH_TOKEN"))
             await asyncio.to_thread(conn.execute, """CREATE TABLE IF NOT EXISTS verify_panels(message_id TEXT PRIMARY KEY, role_id TEXT NOT NULL)""")
             await asyncio.to_thread(conn.execute, """CREATE TABLE IF NOT EXISTS honeypots(channel_id TEXT NOT NULL)""")
