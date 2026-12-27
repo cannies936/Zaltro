@@ -70,7 +70,7 @@ class HoneypotGroup(app_commands.Group, name="honeypot"):
             channels = "\n".join([f"<#{channel_id}>" for channel_id in honeypot_list])
             embed = discord.Embed(title="ハニーポッドチャンネルの一覧", description=channels, color=0x2AC11C)
             await interaction.followup.send(embed=embed)
-   @list.error
+    @list.error
     async def list_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
         if isinstance(error, app_commands.MissingPermissions):
             embed = discord.Embed(title="実行に失敗しました", description="あなたには以下の権限が不足しています:メンバーをバン", color=discord.Colour.red())
