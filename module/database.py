@@ -21,12 +21,14 @@ async def close():
     async with db_lock:
         if conn is not None:
             await asyncio.to_thread(conn.close)
+            
 
 async def add_panel(message_id: int, role_id: int): 
     conn = await connect()
     async with db_lock:
         await asyncio.to_thread(conn.execute, """INSERT INTO verify_panels(message_id, role_id) VALUES(?, ?)""", (str(message_id), str(role_id)))
         await asyncio.to_thread(conn.commit)
+        conn = None
 
 async def get_panel(message_id: int):
     conn = await connect()
