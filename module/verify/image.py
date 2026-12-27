@@ -17,6 +17,8 @@ class ImageView(discord.ui.View):
         super().__init__(timeout=None)
     @discord.ui.button(label="認証する", style=discord.ButtonStyle.green, custom_id="image")
     async def image(self, interaction: discord.Interaction, button: discord.ui.Button):
+        role = db.get_panel(interaction.message.id)
+        role = interaction.guild.get_role(role)
         if role in interaction.user.roles:
                 embed = discord.Embed(title="❌認証に失敗しました", description="既に認証済みです", color=discord.Color.red())
                 await interaction.response.send_message(embed=embed, ephemeral=True)
