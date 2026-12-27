@@ -1,5 +1,4 @@
 import discord
-import asyncio
 from discord import app_commands
 from discord.ext import commands
 
@@ -28,6 +27,7 @@ class NitroCog(commands.Cog):
         embed = discord.Embed(title="あなたにNitroが贈呈されています！", description=f"{interaction.user}があなたたちにNitroを送りました！", color=discord.Colour.fuchsia())
         view=NitroView()
         await interaction.response.send_message(embed=embed, view=view)
+        view.message = await interaction.original_response()
     @nitrogen.error
     async def nitrogen_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
         if isinstance(error, app_commands.CommandOnCooldown):
